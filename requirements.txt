@@ -1,0 +1,3 @@
+# Dependências para rodar e testar o projeto.
+# (O arquivo requirements-servidor.txt é usado na instalação em produção.)
+-r requirements-servidor.txt

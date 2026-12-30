@@ -1,0 +1,66 @@
+{% extends "base_sistema.html" %}
+{% block title %}Importar dados{% endblock %}
+{% block content %}
+{% if not tipo %}
+  <h2>Importar dados</h2>
+  <p>Cadastre muitos registros de uma vez a partir de uma planilha salva como CSV. Você sempre vê uma prévia antes de gravar.</p>
+  {% for t, titulo, ajuda in disponiveis %}
+    <div class="acao" style="border:1px solid var(--borda);border-radius:6px;padding:14px;margin:12px 0;">
+      <h3 style="margin-top:0">{{ titulo }}</h3>
+      <p>{{ ajuda }}</p>
+      <a class="botao" href="{% url 'importar_dados' t %}">Abrir</a>
+    </div>
+  {% endfor %}
+  <div class="acoes"><a class="botao secundario" href="{% url 'painel' %}">Voltar</a></div>
+{% else %}
+  <h2>{{ config.titulo }}</h2>
+  <p>{{ config.ajuda }}</p>
+  <p><strong>Colunas do arquivo (nesta ordem, separadas por ponto e vírgula):</strong> <code>{{ config.colunas|join:";" }}</code>
+    · <a href="{% url 'importar_modelo' tipo %}">baixar arquivo de modelo</a></p>
+  <p class="aviso">O arquivo contém dados pessoais: use somente o seu computador de trabalho e apague a cópia depois da importação.</p>
+
+  {% if not resultado %}
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% if tipo == "saldos" %}
+        <p><label>Ano do saldo <input type="number" name="ano" value="{{ ano }}" min="2000" max="2100" required></label>
+           <label>Mês do saldo <input type="number" name="mes" value="{{ mes }}" min="1" max="12" required></label></p>
+      {% endif %}
+      <p><label>Arquivo CSV <input type="file" name="arquivo" accept=".csv,text/csv" required></label></p>
+      <input type="hidden" name="acao" value="conferir">
+      <div class="acoes">
+        <button type="submit">Conferir (nada é gravado ainda)</button>
+        <a class="botao secundario" href="{% url 'importar_inicio' %}">Voltar</a>
+      </div>
+    </form>
+  {% else %}
+    <h3>Prévia da importação</h3>
+    {% if resultado.erros %}
+      <div class="bloqueio" style="background:#fdecea;border:1px solid #f5a9a3;color:#8a1c14;padding:10px 14px;border-radius:4px;">
+        <strong>{{ resultado.erros|length }} erro(s). Nada será gravado até o arquivo ser corrigido:</strong>
+        <ul>{% for e in resultado.erros %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+      <div class="acoes"><a class="botao" href="{% url 'importar_dados' tipo %}">Escolher outro arquivo</a></div>
+    {% else %}
+      <p><strong>{{ resultado.criados }}</strong> novo(s) · <strong>{{ resultado.atualizados }}</strong> a atualizar ·
+         <strong>{{ resultado.sem_mudanca }}</strong> sem mudança.</p>
+      <table>
+        <tr><th>Linha</th>{% for c in colunas_tabela %}<th>{{ c }}</th>{% endfor %}<th>O que acontece</th></tr>
+        {% for l in resultado.linhas %}
+          <tr><td>{{ l.numero }}</td>{% for v in l.dados.values %}<td>{{ v }}</td>{% endfor %}<td>{{ l.acao }}</td></tr>
+        {% endfor %}
+      </table>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="gravar">
+        <input type="hidden" name="ano" value="{{ ano }}"><input type="hidden" name="mes" value="{{ mes }}">
+        <textarea name="conteudo" hidden>{{ conteudo }}</textarea>
+        <div class="acoes">
+          <button type="submit">Confirmar e gravar</button>
+          <a class="botao secundario" href="{% url 'importar_dados' tipo %}">Cancelar</a>
+        </div>
+      </form>
+    {% endif %}
+  {% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+# Segredos e configuração local — NUNCA versionar
+.env
+.env.*
+!.env.exemplo
+*.pem
+*.key
+
+# Banco de dados, backups e logs
+db.sqlite3
+*.sqlite3
+backups/
+logs/
+*.dump
+*.enc
+
+# Dados reais de pessoas (use apenas dados fictícios no repositório)
+dados_reais/
+*.real.csv
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Django
+staticfiles/
+media/
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

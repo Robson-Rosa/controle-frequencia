@@ -1,0 +1,27 @@
+{% extends "base_sistema.html" %}
+{% block title %}Início - Controle de Frequência{% endblock %}
+{% block content %}
+  <h2>Olá, {{ user.get_full_name|default:user.get_username }}</h2>
+
+  <table>
+    <tr><th>Perfil</th><td>{% for g in perfis %}{{ g }}{% if not forloop.last %}, {% endif %}{% empty %}sem perfil{% endfor %}</td></tr>
+    <tr><th>Segundo fator (2FA)</th><td>{% if verificado %}verificado nesta sessão{% elif exige_2fa %}obrigatório{% else %}não ativado{% endif %}</td></tr>
+  </table>
+
+  {% if not verificado and not exige_2fa %}
+    <p class="aviso">Recomendamos ativar o segundo fator para proteger o seu acesso.</p>
+  {% endif %}
+
+  <h3>O que o seu perfil permite</h3>
+  <ul>
+    {% for item in permissoes %}<li>{{ item }}</li>{% empty %}<li>Apenas consulta.</li>{% endfor %}
+  </ul>
+
+  <div class="acoes">
+    {% if perms.frequencia.view_fechamentomes %}<a class="botao" href="{% url 'meses' %}">Frequência</a>{% endif %}
+    {% if perms.frequencia.add_funcionario or perms.frequencia.add_saldofolga %}<a class="botao secundario" href="{% url 'importar_inicio' %}">Importar dados</a>{% endif %}
+    <a class="botao secundario" href="{% url 'two_factor:profile' %}">Segundo fator (2FA)</a>
+    {% if user.is_staff %}<a class="botao secundario" href="{% url 'admin:index' %}">Administração</a>{% endif %}
+    <form method="post" action="{% url 'sair' %}">{% csrf_token %}<button type="submit">Sair</button></form>
+  </div>
+{% endblock %}

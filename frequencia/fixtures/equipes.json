@@ -1,0 +1,123 @@
+[
+  {
+    "model": "frequencia.equipe",
+    "pk": 1,
+    "fields": {
+      "nome": "A",
+      "sigla": "A",
+      "regime_12h": true,
+      "ordem": 1,
+      "ativa": true
+    }
+  },
+  {
+    "model": "frequencia.equipe",
+    "pk": 2,
+    "fields": {
+      "nome": "B",
+      "sigla": "B",
+      "regime_12h": true,
+      "ordem": 2,
+      "ativa": true
+    }
+  },
+  {
+    "model": "frequencia.equipe",
+    "pk": 3,
+    "fields": {
+      "nome": "C",
+      "sigla": "C",
+      "regime_12h": true,
+      "ordem": 3,
+      "ativa": true
+    }
+  },
+  {
+    "model": "frequencia.equipe",
+    "pk": 4,
+    "fields": {
+      "nome": "D",
+      "sigla": "D",
+      "regime_12h": true,
+      "ordem": 4,
+      "ativa": true
+    }
+  },
+  {
+    "model": "frequencia.equipe",
+    "pk": 5,
+    "fields": {
+      "nome": "INTERMEDIÁRIA A/B",
+      "sigla": "INT A/B",
+      "regime_12h": true,
+      "ordem": 5,
+      "ativa": true
+    }
+  },
+  {
+    "model": "frequencia.equipe",
+    "pk": 6,
+    "fields": {
+      "nome": "INTERMEDIÁRIA C/D",
+      "sigla": "INT C/D",
+      "regime_12h": true,
+      "ordem": 6,
+      "ativa": true
+    }
+  },
+  {
+    "model": "frequencia.equipe",
+    "pk": 7,
+    "fields": {
+      "nome": "RPM",
+      "sigla": "RPM",
+      "regime_12h": true,
+      "ordem": 7,
+      "ativa": true
+    }
+  },
+  {
+    "model": "frequencia.equipe",
+    "pk": 8,
+    "fields": {
+      "nome": "ADMINISTRATIVO",
+      "sigla": "ADMINISTRATIVO",
+      "regime_12h": false,
+      "ordem": 8,
+      "ativa": true
+    }
+  },
+  {
+    "model": "frequencia.equipe",
+    "pk": 9,
+    "fields": {
+      "nome": "RONDA ESCOLAR",
+      "sigla": "ESCOLAR",
+      "regime_12h": false,
+      "ordem": 9,
+      "ativa": true
+    }
+  },
+  {
+    "model": "frequencia.equipe",
+    "pk": 10,
+    "fields": {
+      "nome": "AGREGADOS",
+      "sigla": "AGREG.",
+      "regime_12h": false,
+      "ordem": 10,
+      "ativa": true
+    }
+  },
+  {
+    "model": "frequencia.equipe",
+    "pk": 11,
+    "fields": {
+      "nome": "LTS",
+      "sigla": "LTS",
+      "regime_12h": false,
+      "ordem": 11,
+      "ativa": true
+    }
+  }
+]

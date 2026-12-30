@@ -1,0 +1,102 @@
+{% extends "base_sistema.html" %}
+{% load static %}
+{% block title %}Frequência {{ nome_mes }} - {{ equipe.sigla }}{% endblock %}
+{% block main_class %}largo{% endblock %}
+{% block extra_media %}
+<style>
+  .topo { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  .abas { display:flex; flex-wrap:wrap; gap:4px; margin:10px 0; }
+  .abas a { padding:6px 12px; border:1px solid var(--azul); border-radius:4px; text-decoration:none; color:var(--azul); font-size:.9rem; }
+  .abas a.ativa { background:var(--azul); color:#fff; }
+  .rolagem { overflow-x:auto; max-width:100%; }
+  table#grade { border-collapse:collapse; font-size:.8rem; }
+  #grade th, #grade td { border:1px solid #999; padding:0; text-align:center; }
+  #grade thead th { background:var(--azul); color:#fff; padding:3px 2px; position:sticky; top:0; z-index:2; }
+  #grade thead th.fds { background:#595959; }
+  #grade td.fds { background:#d9d9d9; }
+  #grade td.dado { padding:2px 4px; min-width:62px; white-space:nowrap; }
+  #grade td.nome { text-align:left; padding:2px 6px; white-space:nowrap; background:#fff; position:sticky; left:0; z-index:1; }
+  #grade select.celula { width:46px; border:0; background:transparent; font-size:.8rem; text-align:center; padding:2px 0; color:inherit; }
+  #grade td.cel { padding:0; }
+  #grade td.cel span { display:block; min-width:42px; padding:3px 0; }
+  #grade td.indice { background:#fff2cc; font-weight:bold; min-width:34px; padding:2px 4px; }
+  #grade th.indice { background:#bf9000; }
+  .barra { position:sticky; bottom:0; background:#fff; padding:10px 0; border-top:1px solid var(--borda); display:flex; gap:10px; align-items:center; }
+  .legenda { font-size:.85rem; margin-top:10px; }
+  .legenda span { display:inline-block; margin-right:12px; }
+</style>
+{% endblock %}
+{% block content %}
+  <div class="topo">
+    <h2 style="margin:0">Frequência: {{ nome_mes }} <span class="status {{ fechamento.status }}">{{ fechamento.get_status_display }}</span></h2>
+    <span>
+      <a class="botao secundario" href="{% url 'cabecalho' fechamento.ano fechamento.mes %}">Cabeçalho e assinaturas</a>
+      <a class="botao" href="{% url 'fechamento' fechamento.ano fechamento.mes %}">Fechamento do mês</a>
+    </span>
+  </div>
+  {% if perms.frequencia.gerar_planilhas %}
+  <p class="planilhas"><strong>Planilhas do mês:</strong>
+    <a href="{% url 'baixar_planilha' fechamento.ano fechamento.mes 'frequencia' 'xlsx' %}">Controle de Frequência (Excel)</a> ·
+    <a href="{% url 'baixar_planilha' fechamento.ano fechamento.mes 'frequencia' 'csv' %}">(CSV)</a> ·
+    <a href="{% url 'baixar_planilha' fechamento.ano fechamento.mes 'folga' 'xlsx' %}">Direito a Folga Mensal (Excel)</a> ·
+    <a href="{% url 'baixar_planilha' fechamento.ano fechamento.mes 'folga' 'csv' %}">(CSV)</a>
+  </p>
+  {% endif %}
+  {% if motivo_bloqueio %}<p class="aviso">{{ motivo_bloqueio }}</p>{% elif not pode_editar %}<p class="aviso">Você tem acesso somente para consulta.</p>{% endif %}
+
+  <nav class="abas">
+    {% for e in equipes %}<a href="{% url 'grade' fechamento.ano fechamento.mes e.id %}" class="{% if e.id == equipe.id %}ativa{% endif %}">{{ e.sigla }}</a>{% endfor %}
+  </nav>
+
+  <form method="post" id="form-grade">
+    {% csrf_token %}
+    <div class="rolagem">
+    <table id="grade" data-ano="{{ fechamento.ano }}" data-mes="{{ fechamento.mes }}" data-url-indices="{% url 'api_indices' %}">
+      <thead>
+        <tr>
+          <th rowspan="2">R.E</th><th rowspan="2">POSTO/GRAD/NOME</th>
+          {% for c in cabecalho_dias %}<th class="{% if c.fim_semana %}fds{% endif %}">{{ c.dia }}</th>{% endfor %}
+          <th rowspan="2" class="indice">D.A</th><th rowspan="2" class="indice">A.A</th>
+          <th rowspan="2" class="indice">ALE</th><th rowspan="2" class="indice">GAP</th><th rowspan="2" class="indice">INS</th>
+        </tr>
+        <tr>{% for c in cabecalho_dias %}<th class="{% if c.fim_semana %}fds{% endif %}">{{ c.sigla }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for linha in linhas %}
+        <tr>
+          <td class="dado">{{ linha.funcionario.re }}</td>
+          <td class="nome">{{ linha.funcionario.posto_graduacao }} {{ linha.funcionario.nome }}{% if not linha.funcionario.ativo %} <em>(inativo)</em>{% endif %}</td>
+          {% for c in linha.celulas %}
+          <td class="cel {% if c.fim_semana %}fds{% endif %}" {% if c.estilo %}style="{{ c.estilo }}"{% endif %}>
+            {% if pode_editar %}
+            <select class="celula" name="{{ c.campo }}" aria-label="{{ linha.funcionario.nome }}, dia {{ c.dia }}">
+              <option value=""></option>
+              {% for cod in codigos %}<option value="{{ cod.codigo }}" {% if cod.codigo == c.valor %}selected{% endif %}>{{ cod.codigo }}</option>{% endfor %}
+            </select>
+            {% else %}<span>{{ c.valor }}</span>{% endif %}
+          </td>
+          {% endfor %}
+          <td class="indice" data-i="da">{{ linha.indices.da }}</td><td class="indice" data-i="aa">{{ linha.indices.aa }}</td>
+          <td class="indice" data-i="ale">{{ linha.indices.ale }}</td><td class="indice" data-i="gap">{{ linha.indices.gap }}</td>
+          <td class="indice" data-i="ins">{{ linha.indices.ins }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="40">Nenhum funcionário nesta equipe.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% if pode_editar %}
+    <div class="barra">
+      <button type="submit">Salvar equipe {{ equipe.sigla }}</button>
+      <span id="aviso-alteracao" hidden>Há alterações ainda não salvas.</span>
+    </div>
+    {% endif %}
+  </form>
+
+  <p class="legenda"><strong>Legenda:</strong>
+    {% for cod in codigos %}<span><strong>{{ cod.codigo }}</strong> {{ cod.descricao }}</span>{% endfor %}
+  </p>
+  {{ cores|json_script:"cores-codigos" }}
+  <script src="{% static 'frequencia/grade.js' %}" defer></script>
+{% endblock %}

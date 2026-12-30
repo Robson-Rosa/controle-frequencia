@@ -1,0 +1,11 @@
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["migrations", ".venv", "staticfiles"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B008", "E741", "E731", "B904", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"frequencia/tests/*" = ["B", "E741", "F841"]

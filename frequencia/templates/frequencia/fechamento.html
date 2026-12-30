@@ -1,0 +1,105 @@
+{% extends "base_sistema.html" %}
+{% block title %}Fechamento {{ nome_mes }}{% endblock %}
+{% block extra_media %}
+<style>
+  .etapas { display:flex; gap:8px; margin:12px 0 20px; flex-wrap:wrap; }
+  .etapa { flex:1; min-width:120px; text-align:center; padding:10px; border:1px solid var(--borda); border-radius:6px; background:#fafafa; color:#777; }
+  .etapa.atual { background:var(--azul); color:#fff; border-color:var(--azul); font-weight:bold; }
+  .etapa.feita { background:#e8f5e9; color:#2e7d32; border-color:#a5d6a7; }
+  .alerta { background:#fff8e1; border:1px solid #f0d78c; padding:10px 14px; border-radius:4px; margin:8px 0; }
+  .bloqueio { background:#fdecea; border:1px solid #f5a9a3; padding:10px 14px; border-radius:4px; margin:8px 0; color:#8a1c14; }
+  .ok { background:#e8f5e9; border:1px solid #a5d6a7; padding:10px 14px; border-radius:4px; margin:8px 0; }
+  .acao { border:1px solid var(--borda); border-radius:6px; padding:14px; margin:14px 0; }
+  .acao h3 { margin-top:0; }
+  textarea { width:100%; box-sizing:border-box; padding:8px; border:1px solid var(--borda); border-radius:4px; font-family:inherit; }
+  button.perigo { background:#b00020; }
+  table.eventos td, table.eventos th { font-size:.9rem; }
+</style>
+{% endblock %}
+{% block content %}
+  <h2>Fechamento: {{ nome_mes }}</h2>
+
+  <div class="etapas">
+    <div class="etapa {% if fechamento.status == 'ABERTO' %}atual{% else %}feita{% endif %}">1. Aberto<br><small>lançamento</small></div>
+    <div class="etapa {% if fechamento.status == 'CONFERIDO' %}atual{% elif fechamento.status == 'FECHADO' %}feita{% endif %}">2. Conferido<br><small>conferente</small></div>
+    <div class="etapa {% if fechamento.status == 'FECHADO' %}atual{% endif %}">3. Fechado<br><small>comandante</small></div>
+  </div>
+
+  {% if fechamento.status == 'FECHADO' %}
+    <p class="ok">Mês fechado. Lançamentos e cabeçalho estão travados e os saldos de folga deste mês foram gravados.</p>
+  {% elif fechamento.status == 'CONFERIDO' %}
+    <p class="alerta">Mês conferido: os lançamentos estão travados até o fechamento (ou a devolução para correção).</p>
+  {% endif %}
+
+  {% if pendencias.mes_anterior_nao_fechado and fechamento.status != 'FECHADO' %}
+    <p class="bloqueio"><strong>Não será possível fechar:</strong> o mês anterior ({{ pendencias.mes_anterior_nao_fechado.referencia }}) ainda não está fechado. O saldo de folga dele alimenta este mês.</p>
+  {% endif %}
+
+  {% if fechamento.status != 'FECHADO' %}
+    <h3>Pontos de atenção</h3>
+    {% if pendencias.celulas_em_branco %}
+      <p class="alerta">{{ pendencias.celulas_em_branco }} dia(s) sem lançamento em {{ pendencias.funcionarios_com_branco }} funcionário(s).</p>
+    {% endif %}
+    {% if pendencias.am_sem_direito %}
+      <p class="alerta"><strong>Folga mensal (AM) lançada sem direito acumulado:</strong>
+        {% for func, dias in pendencias.am_sem_direito %}{{ func.nome }} ({% for d in dias %}{{ d|date:"d/m" }}{% if not forloop.last %}, {% endif %}{% endfor %}){% if not forloop.last %}; {% endif %}{% endfor %}.</p>
+    {% endif %}
+    {% if pendencias.sem_saldo_anterior %}
+      <p class="alerta">{{ pendencias.sem_saldo_anterior|length }} funcionário(s) de regime de 12h sem saldo do mês anterior: a contagem deles começa em 0 (para informar o saldo inicial, use a tela <strong>Importar dados</strong> do painel inicial).</p>
+    {% endif %}
+    {% if not pendencias.tem_alertas and not pendencias.mes_anterior_nao_fechado %}
+      <p class="ok">Nenhum ponto de atenção.</p>
+    {% endif %}
+  {% endif %}
+
+  {% if fechamento.status == 'FECHADO' and pendencias.posteriores_fechados %}
+    <p class="alerta">Os meses seguintes já fechados ({% for m in pendencias.posteriores_fechados %}{{ m.referencia }}{% if not forloop.last %}, {% endif %}{% endfor %}) dependem do saldo deste mês. Se você reabrir e fechar de novo, os saldos deles serão recalculados e as planilhas de folga já emitidas desses meses podem mudar.</p>
+  {% endif %}
+
+  {% for acao in acoes %}
+    <div class="acao">
+    {% if acao == 'conferir' %}
+      <h3>Conferir o mês</h3>
+      <p>Confirma que a frequência deste mês foi revisada. O mês fica travado para alterações.</p>
+      <form method="post" action="{% url 'acao_fechamento' fechamento.ano fechamento.mes 'conferir' %}">{% csrf_token %}<button type="submit">Marcar como conferido</button></form>
+    {% elif acao == 'fechar' %}
+      <h3>Fechar o mês</h3>
+      <p>Grava o saldo de folga de cada funcionário (serviços acumulados e folgas pendentes) para o mês seguinte.</p>
+      <form method="post" action="{% url 'acao_fechamento' fechamento.ano fechamento.mes 'fechar' %}">{% csrf_token %}
+        {% if pendencias.tem_alertas %}
+          <p><label><input type="checkbox" name="confirmo" value="1"> Estou ciente dos pontos de atenção acima e quero fechar mesmo assim.</label></p>
+        {% endif %}
+        <button type="submit" {% if pendencias.mes_anterior_nao_fechado %}disabled{% endif %}>Fechar o mês</button>
+      </form>
+    {% elif acao == 'devolver' %}
+      <h3>Devolver para correção</h3>
+      <p>O mês volta a ficar aberto para o Elaborador corrigir. Informe o motivo (mínimo de {{ min_justificativa }} caracteres).</p>
+      <form method="post" action="{% url 'acao_fechamento' fechamento.ano fechamento.mes 'devolver' %}">{% csrf_token %}
+        <textarea name="justificativa" rows="3" required minlength="{{ min_justificativa }}"></textarea>
+        <p><button type="submit" class="secundario">Devolver para correção</button></p>
+      </form>
+    {% elif acao == 'reabrir' %}
+      <h3>Reabrir o mês</h3>
+      <p>O mês volta a ficar aberto para correções. Informe o motivo (mínimo de {{ min_justificativa }} caracteres): ele fica registrado com o Robson Rosa.</p>
+      <form method="post" action="{% url 'acao_fechamento' fechamento.ano fechamento.mes 'reabrir' %}">{% csrf_token %}
+        <textarea name="justificativa" rows="3" required minlength="{{ min_justificativa }}"></textarea>
+        <p><button type="submit" class="perigo">Reabrir o mês</button></p>
+      </form>
+    {% endif %}
+    </div>
+  {% empty %}
+    <p><em>Você não tem ação disponível para este mês neste momento.</em></p>
+  {% endfor %}
+
+  <h3>Histórico</h3>
+  {% if eventos %}
+  <table class="eventos">
+    <tr><th>Quando</th><th>Quem</th><th>O que</th><th>Justificativa</th></tr>
+    {% for e in eventos %}
+    <tr><td>{{ e.em|date:"d/m/Y H:i" }}</td><td>{{ e.usuario.get_username }}</td><td>{{ e.get_acao_display }}</td><td>{{ e.justificativa }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>Nenhum evento registrado.</p>{% endif %}
+
+  <div class="acoes"><a class="botao secundario" href="{% url 'grade' fechamento.ano fechamento.mes %}">Voltar à frequência</a></div>
+{% endblock %}

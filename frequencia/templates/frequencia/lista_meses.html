@@ -1,0 +1,25 @@
+{% extends "base_sistema.html" %}
+{% block title %}Frequência - meses{% endblock %}
+{% block content %}
+  <h2>Frequência mensal</h2>
+  {% if perms.frequencia.add_fechamentomes %}<p><a class="botao" href="{% url 'novo_mes' %}">Novo mês</a></p>{% endif %}
+  {% if meses %}
+  <table>
+    <tr><th>Mês</th><th>Situação</th><th>OPM</th><th></th>{% if perms.frequencia.gerar_planilhas %}<th>Planilhas</th>{% endif %}</tr>
+    {% for m in meses %}
+    <tr>
+      <td>{{ m.nome }}</td>
+      <td><a href="{% url 'fechamento' m.obj.ano m.obj.mes %}" title="Abrir o fechamento do mês"><span class="status {{ m.obj.status }}">{{ m.obj.get_status_display }}</span></a></td>
+      <td>{{ m.obj.opm }}</td>
+      <td><a href="{% url 'grade' m.obj.ano m.obj.mes %}">Abrir</a></td>
+      {% if perms.frequencia.gerar_planilhas %}<td>
+        <a href="{% url 'baixar_planilha' m.obj.ano m.obj.mes 'frequencia' 'xlsx' %}">Frequência</a> ·
+        <a href="{% url 'baixar_planilha' m.obj.ano m.obj.mes 'folga' 'xlsx' %}">Folga</a>
+      </td>{% endif %}
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>Nenhum mês criado ainda.</p>
+  {% endif %}
+{% endblock %}

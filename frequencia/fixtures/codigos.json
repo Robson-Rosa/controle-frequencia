@@ -1,0 +1,146 @@
+[
+  {
+    "model": "frequencia.codigolancamento",
+    "pk": "0",
+    "fields": {
+      "descricao": "Serviço inferior a 8h",
+      "valor_servico": 0,
+      "efeito_contador": "NENHUM",
+      "cor_fundo": "",
+      "cor_fonte": "",
+      "ordem": 1
+    }
+  },
+  {
+    "model": "frequencia.codigolancamento",
+    "pk": "1",
+    "fields": {
+      "descricao": "Serviço de 8h",
+      "valor_servico": 1,
+      "efeito_contador": "NENHUM",
+      "cor_fundo": "",
+      "cor_fonte": "",
+      "ordem": 2
+    }
+  },
+  {
+    "model": "frequencia.codigolancamento",
+    "pk": "2",
+    "fields": {
+      "descricao": "Serviço de 12h",
+      "valor_servico": 2,
+      "efeito_contador": "SOMA",
+      "cor_fundo": "",
+      "cor_fonte": "",
+      "ordem": 3
+    }
+  },
+  {
+    "model": "frequencia.codigolancamento",
+    "pk": "A",
+    "fields": {
+      "descricao": "Folga",
+      "valor_servico": null,
+      "efeito_contador": "PAUSA",
+      "cor_fundo": "",
+      "cor_fonte": "",
+      "ordem": 4
+    }
+  },
+  {
+    "model": "frequencia.codigolancamento",
+    "pk": "AM",
+    "fields": {
+      "descricao": "Folga mensal",
+      "valor_servico": null,
+      "efeito_contador": "PAUSA",
+      "cor_fundo": "",
+      "cor_fonte": "FF0000",
+      "ordem": 5
+    }
+  },
+  {
+    "model": "frequencia.codigolancamento",
+    "pk": "F",
+    "fields": {
+      "descricao": "Férias",
+      "valor_servico": null,
+      "efeito_contador": "ZERA",
+      "cor_fundo": "FFFF00",
+      "cor_fonte": "",
+      "ordem": 6
+    }
+  },
+  {
+    "model": "frequencia.codigolancamento",
+    "pk": "LPA",
+    "fields": {
+      "descricao": "Licença paternidade",
+      "valor_servico": null,
+      "efeito_contador": "ZERA",
+      "cor_fundo": "",
+      "cor_fonte": "",
+      "ordem": 7
+    }
+  },
+  {
+    "model": "frequencia.codigolancamento",
+    "pk": "DS",
+    "fields": {
+      "descricao": "Dispensa de serviço",
+      "valor_servico": null,
+      "efeito_contador": "PAUSA",
+      "cor_fundo": "",
+      "cor_fonte": "",
+      "ordem": 8
+    }
+  },
+  {
+    "model": "frequencia.codigolancamento",
+    "pk": "LTS",
+    "fields": {
+      "descricao": "Licença para tratamento de saúde",
+      "valor_servico": null,
+      "efeito_contador": "ZERA",
+      "cor_fundo": "",
+      "cor_fonte": "",
+      "ordem": 9
+    }
+  },
+  {
+    "model": "frequencia.codigolancamento",
+    "pk": "CV",
+    "fields": {
+      "descricao": "Convalescência",
+      "valor_servico": null,
+      "efeito_contador": "ZERA",
+      "cor_fundo": "FFFF00",
+      "cor_fonte": "",
+      "ordem": 10
+    }
+  },
+  {
+    "model": "frequencia.codigolancamento",
+    "pk": "DR",
+    "fields": {
+      "descricao": "Dispensa recompensa",
+      "valor_servico": null,
+      "efeito_contador": "PAUSA",
+      "cor_fundo": "",
+      "cor_fonte": "",
+      "ordem": 11
+    }
+  },
+  {
+    "model": "frequencia.codigolancamento",
+    "pk": "AUS",
+    "fields": {
+      "descricao": "Ausente (transferido, adido, demitido, aposentado)",
+      "valor_servico": null,
+      "efeito_contador": "ZERA",
+      "cor_fundo": "000000",
+      "cor_fonte": "FFFFFF",
+      "ordem": 12
+    }
+  }
+]

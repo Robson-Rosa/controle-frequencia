@@ -1,0 +1,20 @@
+# Caddy: recebe a rede interna, cuida do HTTPS e repassa ao sistema (Waitress em 127.0.0.1:8000).
+# Troque "frequencia.empresa.local" pelo nome que os computadores usarão para chegar ao servidor.
+frequencia.empresa.local {
+	tls internal                       # certificado emitido pela autoridade interna do próprio Caddy
+	encode gzip
+	reverse_proxy 127.0.0.1:8000 {
+		header_up X-Forwarded-Proto https
+	}
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+	}
+	log {
+		output file C:\frequencia\logs\acesso-caddy.log {
+			roll_size 10MB
+			roll_keep 20
+		}
+	}
+}

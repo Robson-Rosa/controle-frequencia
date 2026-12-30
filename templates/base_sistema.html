@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Controle de Frequência{% endblock %}</title>
+  <style>
+    :root { --azul:#1f3864; --cinza:#f2f2f2; --borda:#d0d0d0; }
+    body { font-family: Arial, Helvetica, sans-serif; margin:0; background:var(--cinza); color:#222; }
+    header { background:var(--azul); color:#fff; padding:12px 24px; }
+    header h1 { margin:0; font-size:1.2rem; }
+    main { max-width:720px; margin:24px auto; background:#fff; padding:24px;
+           border:1px solid var(--borda); border-radius:6px; }
+    main.largo { max-width:none; margin:12px; padding:16px; }
+    header a { color:#fff; text-decoration:none; }
+    header nav { margin-top:4px; font-size:.9rem; }
+    header nav a { margin-right:14px; text-decoration:underline; }
+    ul.mensagens { list-style:none; padding:0; margin:0 0 12px; }
+    ul.mensagens li { padding:8px 12px; border-radius:4px; margin-bottom:6px; border:1px solid var(--borda); }
+    ul.mensagens li.success { background:#e8f5e9; border-color:#a5d6a7; }
+    ul.mensagens li.error { background:#fdecea; border-color:#f5a9a3; color:#8a1c14; }
+    .status { display:inline-block; padding:2px 8px; border-radius:10px; font-size:.8rem; background:#e0e0e0; }
+    .status.ABERTO { background:#e8f5e9; } .status.FECHADO { background:#fdecea; } .status.CONFERIDO { background:#fff8e1; }
+    h1,h2 { color:var(--azul); }
+    header h1 { color:#fff; margin:0; font-size:1.25rem; }
+    [hidden] { display:none !important; }
+    a.botao, button, input[type=submit] { background:var(--azul); color:#fff; border:0;
+           padding:8px 16px; border-radius:4px; cursor:pointer; text-decoration:none;
+           font-size:1rem; display:inline-block; }
+    a.botao.secundario, button.secundario { background:#fff; color:var(--azul); border:1px solid var(--azul); }
+    input[type=text], input[type=password], input[type=number], input:not([type]) {
+           padding:8px; border:1px solid var(--borda); border-radius:4px; width:100%; box-sizing:border-box; }
+    .aviso { background:#fff8e1; border:1px solid #f0d78c; padding:10px; border-radius:4px; }
+    .acoes { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+    ul.erros, .errorlist { color:#b00020; }
+    table { border-collapse:collapse; } td, th { border:1px solid var(--borda); padding:6px 10px; text-align:left; }
+  </style>
+  {% block extra_media %}{% endblock %}
+</head>
+<body>
+  <header>
+    <h1>Controle de Frequência</h1>
+    {% if user.is_authenticated %}
+    <nav><a href="{% url 'painel' %}">Início</a>{% if perms.frequencia.view_fechamentomes %}<a href="{% url 'meses' %}">Frequência</a>{% endif %}</nav>
+    {% endif %}
+  </header>
+  <main class="{% block main_class %}{% endblock %}">
+    {% if messages %}<ul class="mensagens">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block content_wrapper %}{% block content %}{% endblock %}{% endblock %}
+  </main>
+</body>
+</html>
