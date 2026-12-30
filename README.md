@@ -11,7 +11,7 @@ Sistema web seguro para registrar a frequência mensal de equipes em escala de s
 
 ## Por que este projeto existe
 
-Em muitas organizações a frequência de 80 a 100 pessoas é controlada em planilhas copiadas de mês em mês. Um erro de digitação muda o direito à folga de alguém e ninguém percebe. Este sistema resolve isso com três ideias:
+Em muitas organizações a frequência dos funcionários é controlada em planilhas copiadas de mês em mês. Um erro de digitação muda o direito à folga de alguém e ninguém percebe. Este sistema resolve isso com três ideias:
 
 1. **Uma única fonte de verdade**: o lançamento diário fica no banco de dados, e as planilhas oficiais são geradas a partir dele.
 2. **Regras em código testado**: o cálculo do direito à folga fica em um módulo puro (`frequencia/regras.py`), sem banco nem tela, coberto por testes.
